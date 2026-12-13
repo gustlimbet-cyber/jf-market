@@ -81,6 +81,22 @@ function loginSteam() {
     window.open(`https://steamcommunity.com{ret}&openid.realm=${realm}&openid.identity=http://openid.net`, "_blank");
     document.getElementById("steam-btn").textContent = "🟢 Steam подключён";
 }
+function updateThemeLogoFile(theme, logoStyle) {
+    const isNy = (logoStyle !== "logo-std");
+    const map = {
+        "theme-steam": isNy ? "jf_blue_ny.png" : "jf_blue.png",
+        "theme-emerald": isNy ? "jf_green_ny.png" : "jf_green.png",
+        "theme-ruby": isNy ? "jf_red_ny.png" : "jf_red.png",
+        "theme-gold": isNy ? "jf_red_ny.png" : "jf_red.png"
+    };
+    const targetSrc = map[theme] || (isNy ? "jf_logo_ny.png" : "jf_logo.png");
+    const imgEl = document.getElementById(isNy ? "logo-img-ny" : "logo-img-std");
+    if (imgEl && !imgEl.src.endsWith(targetSrc)) {
+        imgEl.onerror = () => { imgEl.src = isNy ? "jf_logo_ny.png" : "jf_logo.png"; };
+        imgEl.src = targetSrc;
+    }
+}
+
 function syncBodyClasses() {
     const sel = document.getElementById("user-theme");
     let theme = sel.value || "theme-oled";
@@ -93,12 +109,12 @@ function syncBodyClasses() {
     document.body.className = [theme, logoStyle, ny ? "ny-active" : "", snow ? "snow-on" : "", rgb ? "rgb-on" : ""].filter(Boolean).join(" ");
     if (theme === "theme-oled" || theme === "theme-obsidian") {
         document.documentElement.style.setProperty("--accent", "#a855f7");
-        document.documentElement.style.setProperty("--logo-hue", "0deg");
     } else {
         document.documentElement.style.removeProperty("--accent");
-        document.documentElement.style.removeProperty("--logo-hue");
     }
+    updateThemeLogoFile(theme, logoStyle);
 }
+
 
 function previewAdminChanges() {
     stateData.logo_style = document.getElementById("adm-logo-style").value;

@@ -19,7 +19,7 @@ body.rgb-on .sidebar, body.rgb-on .header, body.rgb-on .panel-box, body.rgb-on .
 .layout { display: flex; height: 100vh; position: relative; z-index: 2; }
 .sidebar { width: 265px; background: var(--bg-side); border-right: 1px solid rgba(168,85,247,0.22); padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex-shrink: 0; }
 .jf-logo-wrap { display: flex; align-items: center; gap: 12px; padding: 6px 2px 10px; position: relative; }
-.jf-img-logo { width: 66px; height: 66px; object-fit: contain; filter: hue-rotate(var(--logo-hue)) drop-shadow(0 6px 14px var(--accent)); animation: float3DImg 3.2s ease-in-out infinite; }
+.jf-img-logo { width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 6px 14px var(--accent)); animation: float3DImg 3.2s ease-in-out infinite; }
 @keyframes float3DImg { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
 .jf-3d-cube {
     width: 58px; height: 58px; border-radius: 16px; position: relative;
