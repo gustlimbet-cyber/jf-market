@@ -91,7 +91,15 @@ function syncBodyClasses() {
     const rgb = document.getElementById("user-rgb").checked;
     const ny = stateData.ny_mode;
     document.body.className = [theme, logoStyle, ny ? "ny-active" : "", snow ? "snow-on" : "", rgb ? "rgb-on" : ""].filter(Boolean).join(" ");
+    if (theme === "theme-oled" || theme === "theme-obsidian") {
+        document.documentElement.style.setProperty("--accent", "#a855f7");
+        document.documentElement.style.setProperty("--logo-hue", "0deg");
+    } else {
+        document.documentElement.style.removeProperty("--accent");
+        document.documentElement.style.removeProperty("--logo-hue");
+    }
 }
+
 function previewAdminChanges() {
     stateData.logo_style = document.getElementById("adm-logo-style").value;
     stateData.ny_mode = document.getElementById("adm-ny").checked;
