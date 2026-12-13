@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JF Market • CS2 Server & Skins Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-oled ny-active snow-on">
+    <canvas id="snow-canvas"></canvas>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="jf-logo-wrap">
+                <img src="jf_logo_ny.png" id="logo-img-ny" class="jf-img-logo" alt="JF NY">
+                <img src="jf_logo.png" id="logo-img-std" class="jf-img-logo" alt="JF">
+                <div class="jf-3d-cube">
+                    <span class="jf-3d-text">JF</span>
+                    <svg class="santa-cap-svg" viewBox="0 0 64 56">
+                        <path d="M8 44 C12 16, 40 6, 56 26 C44 26, 38 34, 42 44 Z" fill="#dc2626"/>
+                        <rect x="5" y="41" width="40" height="10" rx="5" fill="#ffffff"/>
+                        <circle cx="56" cy="27" r="6" fill="#ffffff"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-name-3d">JF MARKET</span>
+                </div>
+            </div>
+            <div class="online-badge">
+                <span class="green-dot"></span>
+                <span><span data-t="online_lbl">Онлайн:</span> <strong id="live-users-count">1</strong></span>
+            </div>
+            <nav class="nav-list">
+                <button class="nav-btn active" onclick="openPage('store', 'nav_store', this)" data-t="nav_store">🛒 Магазин скинов</button>
+                <button class="nav-btn" onclick="openPage('craft', 'nav_craft', this)" data-t="nav_craft">🕹️ Осмотр в CS2</button>
+                <button class="nav-btn" onclick="openPage('settings', 'nav_settings', this)" data-t="nav_settings">⚙️ Настройки</button>
+                <button class="nav-btn" onclick="openPage('admin', 'nav_admin', this)" data-t="nav_admin">🔐 Админ-панель</button>
+            </nav>
+            <a href="/api/download-app" class="btn-download-side" download>📥 Скачать приложение</a>
+        </aside>
+        <main class="content">
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="header-title" data-t="nav_store">🛒 Магазин скинов</h1>
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Поиск (AK-47, Karambit, Asiimov)..." onkeyup="if(event.key==='Enter') loadState()">
+                        <button class="btn-glow" onclick="loadState()" data-t="btn_find">🔍 Найти</button>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div class="clock-widget" onclick="toggleTzMenu(event)" title="Нажми, чтобы выбрать часовой пояс">
+                        <span>🕒</span>
+                        <span id="clock">00:00:00</span>
+                        <span id="clock-city" class="clock-city">Авто</span>
+                        <div id="tz-dropdown" class="tz-dropdown" onclick="event.stopPropagation()">
+                            <div style="font-size:11px; color:#a5b4fc; margin-bottom:6px; font-weight:700;">🌍 ВЫБЕРИ РЕГИОН:</div>
+                            <button onclick="setClockTz('auto', 'Авто')">📍 Авто (Мой регион)</button>
+                            <button onclick="setClockTz('Europe/Kyiv', 'Киев')">🇺🇦 Киев (EET)</button>
+                            <button onclick="setClockTz('Europe/Moscow', 'Москва')">🇷🇺 Москва (MSK)</button>
+                            <button onclick="setClockTz('Europe/Warsaw', 'Варшава')">🇵🇱 Варшава (CET)</button>
+                            <button onclick="setClockTz('Europe/Berlin', 'Берлин')">🇩🇪 Берлин (CET)</button>
+                            <button onclick="setClockTz('Europe/London', 'Лондон')">🇬🇧 Лондон (GMT)</button>
+                            <button onclick="setClockTz('Asia/Almaty', 'Алматы')">🇰🇿 Алматы (ALMT)</button>
+                            <button onclick="setClockTz('America/New_York', 'Нью-Йорк')">🇺🇸 Нью-Йорк (EST)</button>
+                            <button onclick="setClockTz('Asia/Tokyo', 'Токио')">🇯🇵 Токио (JST)</button>
+                        </div>
+                    </div>
+                    <button class="btn-steam" id="steam-btn" onclick="loginSteam()" data-t="btn_steam">👤 Войти в Steam</button>
+                </div>
+            </header>
+            <section id="page-store" class="page active">
+                <div class="ny-banner" id="ny-banner-box">🎄 Новогоднее обновление JF Market! Осматривай любые ножи и скины бесплатно.</div>
+                <div class="cards-grid" id="cards-grid"></div>
+            </section>
+            <section id="page-craft" class="page">
+                <div class="panel-box">
+                    <h2 data-t="craft_h">🕹️ Выдача любого скина / ножа на сервере CS2</h2>
+                    <div class="a-row"><label data-t="lbl_skin">Название скина:</label><input type="text" id="craft-name" value="AK-47 | Redline (Field-Tested)" style="width:310px;" oninput="updCmd()"></div>
+                    <div class="a-row"><label>Float (Износ):</label><input type="text" id="craft-flt" value="0.150" oninput="updCmd()"></div>
+                    <div class="a-row"><label>Paint Seed:</label><input type="text" id="craft-seed" value="661" oninput="updCmd()"></div>
+                    <div style="margin-top:16px; background:#070510; padding:14px; border-radius:10px; border:1px dashed var(--accent); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <code id="craft-cmd" style="color:#d8b4fe; font-size:13px;">!ws AK-47 | Redline (Field-Tested) | !float 0.150 | !seed 661</code>
+                        <button class="btn-glow" onclick="joinCS2()" data-t="btn_join">🚀 Скопировать и в CS2</button>
+                    </div>
+                </div>
+            </section>
+            <section id="page-settings" class="page">
+                <div class="settings-cards">
+                    <div class="panel-box">
+                        <h3 style="color:var(--accent); margin-bottom:6px;" data-t="set_look">🎨 Внешний вид и Язык</h3>
+                        <div class="a-row">
+                            <label data-t="set_lang">Язык интерфейса:</label>
+                            <select id="user-lang" onchange="applyLang(this.value)">
+                                <option value="RU">🇷🇺 Русский</option>
+                                <option value="UA">🇺🇦 Українська</option>
+                                <option value="EN">🇬🇧 English</option>
+                                <option value="PL">🇵🇱 Polski</option>
+                                <option value="DE">🇩🇪 Deutsch</option>
+                                <option value="FR">🇫🇷 Français</option>
+                                <option value="ES">🇪🇸 Español</option>
+                                <option value="TR">🇹🇷 Türkçe</option>
+                                <option value="PT">🇵🇹 Português</option>
+                                <option value="IT">🇮🇹 Italiano</option>
+                                <option value="KZ">🇰🇿 Қазақша</option>
+                                <option value="BY">🇧🇾 Беларуская</option>
+                            </select>
+                        </div>
+                        <div class="a-row">
+                            <label data-t="set_theme">Цветовая тема (Авто-цвет лого JF):</label>
+                            <select id="user-theme" onchange="syncBodyClasses()">
+                                <option value="theme-oled">🖤 Глубокий Чёрный OLED (Фиол лого)</option>
+                                <option value="theme-obsidian">🌑 Чёрный Обсидиан</option>
+                                <option value="theme-steam">🔵 Чёрно-Синий Steam (Синий лого)</option>
+                                <option value="theme-emerald">🟢 Чёрно-Изумрудный (Зелёный лого)</option>
+                                <option value="theme-ruby">🔴 Чёрно-Рубиновый (Красный лого)</option>
+                                <option value="theme-gold">🟡 Чёрно-Золотой (Золотой лого)</option>
+                            </select>
+                        </div>
+                        <div class="a-row">
+                            <label data-t="set_rgb">🌈 Мигающая RGB-подсветка:</label>
+                            <input type="checkbox" id="user-rgb" onchange="syncBodyClasses()">
+                        </div>
+                    </div>
+                    <div class="panel-box">
+                        <h3 style="color:#38bdf8; margin-bottom:6px;" data-t="set_conn">🎮 Steam, Приложение и CS2</h3>
+                        <div class="a-row">
+                            <label data-t="set_prof">Твой профиль Steam:</label>
+                            <input type="text" id="user-steam-url" value="https://steamcommunity.com" style="width:100%;">
+                        </div>
+                        <div class="a-row">
+                            <button class="btn-steam" style="width:100%;" onclick="openUserProfile()" data-t="btn_prof">👤 Открыть профиль в Steam</button>
+                        </div>
+                        <div class="a-row">
+                            <label data-t="set_ip">IP сервера CS2:</label>
+                            <input type="text" id="user-srv-ip" value="127.0.0.1:27015" style="width:100%;">
+                        </div>
+                        <div class="a-row">
+                            <button class="btn-glow" style="width:100%;" onclick="joinCS2()" data-t="btn_srv">🚀 Быстрый вход на сервер CS2</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="page-admin" class="page">
+                <div class="panel-box" id="admin-login-box">
+                    <h2>🔐 Вход для Администратора JF</h2>
+                    <div class="a-row" style="justify-content:flex-start;">
+                        <input type="password" id="admin-pass-input" placeholder="Введите пароль...">
+                        <button class="btn-glow" onclick="doAdminLogin()">Войти</button>
+                    </div>
+                </div>
+                <div class="panel-box" id="admin-controls-box" style="display:none;">
+                    <h2>👑 Панель управления сайтом JF Market</h2>
+                    <div class="a-row"><label>🎄 Новогодний баннер:</label><input type="checkbox" id="adm-ny" checked onchange="previewAdminChanges()"></div>
+                    <div class="a-row"><label>❄️ Падающий снег для всех:</label><input type="checkbox" id="adm-snow" checked onchange="previewAdminChanges()"></div>
+                    <div class="a-row">
+                        <label>🎭 Главный логотип сайта:</label>
+                        <select id="adm-logo-style" onchange="previewAdminChanges()">
+                            <option value="">🎄 3D JF (Новогодний с шапочкой)</option>
+                            <option value="logo-std">💜 3D JF (Без шапочки)</option>
+                            <option value="logo-old-ny">🎅 Старый JF (Прыгающий в шапочке)</option>
+                            <option value="logo-old">🟪 Старый JF (Прыгающий без шапки)</option>
+                        </select>
+                    </div>
+                    <div class="a-row"><label>🎨 Тема по умолчанию:</label><select id="adm-theme" onchange="previewAdminChanges()"><option value="theme-oled">Глубокий Чёрный OLED</option><option value="theme-obsidian">Чёрный Обсидиан</option><option value="theme-steam">Чёрно-Синий Steam</option><option value="theme-emerald">Чёрно-Изумрудный</option><option value="theme-ruby">Чёрно-Рубиновый</option></select></div>
+                    <div class="a-row"><label>📢 Текст баннера:</label><input type="text" id="adm-banner" style="width:400px;"></div>
+                    <div class="a-row"><label>🖥️ IP сервера CS2:</label><input type="text" id="adm-ip" value="127.0.0.1:27015"></div>
+                    <h3 style="margin-top:16px; color:#c084fc;">➕ Добавить скин:</h3>
+                    <div class="a-row" style="justify-content:flex-start;">
+                        <input type="text" id="new-item-name" placeholder="Название (AWP | Dragon Lore)" style="width:300px;">
+                        <input type="text" id="new-item-price" placeholder="Цена (250 000 ₴)" style="width:150px;">
+                        <button class="btn-steam" onclick="addAdminItem()">Добавить</button>
+                    </div>
+                    <div id="admin-items-list" style="margin-top:10px;"></div>
+                    <div style="margin-top:16px;"><button class="btn-admin-save" onclick="saveAdminSettings()">💾 Сохранить для всех</button></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="item-modal" class="modal-backdrop" onclick="if(event.target.id==='item-modal') this.style.display='none'">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 id="m-title">Скин</h2>
+                <button style="background:#334155; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer;" onclick="document.getElementById('item-modal').style.display='none'">✕</button>
+            </div>
+            <div style="display:flex; gap:10px; margin-bottom:12px;">
+                <button class="btn-steam" onclick="window.location.href='steam://openurl/https://steamcommunity.com' + encodeURIComponent(curItem.hash_name)">🎮 Открыть в Steam</button>
+                <button class="btn-glow" onclick="inspectCmd(curItem.hash_name, '0.150', 661)">🕹️ Осмотреть в CS2</button>
+            </div>
+            <div id="m-sellers"></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
